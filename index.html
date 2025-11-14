@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Informe de Resultados del Comportamiento del Software – Sistema de Gestión de Inventario</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Fuente -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --brand:#004884;
+      --brand-2:#0066b3;
+      --bg:#050815;
+      --fg:#eaf2ff;
+      --muted:#a9b9e6;
+      --card:#101830;
+      --soft:#0e1630;
+      --chip:#182344;
+      --accent:#38bdf8;
+      --ok:#22c55e;
+      --warn:#facc15;
+      --bad:#f97373;
+      --gradient-main:linear-gradient(135deg,var(--brand) 0%,var(--brand-2) 100%);
+      --gradient-soft:linear-gradient(145deg,#111827 0%,#020617 100%);
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%}
+    body{
+      font-family:'Inter',system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+      background:
+        radial-gradient(1200px 600px at 10% -10%, #1b2a55 0%, transparent 60%),
+        radial-gradient(900px 600px at 90% 0%, #10204a 0%, transparent 60%),
+        linear-gradient(180deg, #020617 0%, #020617 40%, #020617 100%);
+      color:var(--fg);
+      line-height:1.65;
+      scroll-behavior:smooth;
+    }
+    a{color:var(--accent);text-decoration:none}
+    a:hover{text-decoration:underline}
+
+    /* NAV */
+    .nav{
+      position:sticky;top:0;z-index:50;
+      backdrop-filter: blur(12px);
+      background: rgba(3,7,18,0.78);
+      border-bottom:1px solid rgba(148,163,184,0.25);
+    }
+    .nav-inner{
+      max-width:1200px;margin:0 auto;
+      padding:10px 20px;
+      display:flex;align-items:center;justify-content:space-between;gap:18px;
+    }
+    .brand{
+      display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.3px;font-size:15px;
+    }
+    .brand-logo{
+      width:36px;height:36px;border-radius:12px;
+      background:var(--gradient-main);
+      box-shadow:0 10px 35px rgba(15,118,210,.5),inset 0 0 14px rgba(255,255,255,.18);
+      position:relative;overflow:hidden;
+    }
+    .brand-logo::after{
+      content:"";
+      position:absolute;inset:8px;
+      border-radius:10px;
+      border:1px solid rgba(255,255,255,0.35);
+      opacity:.6;
+    }
+    .nav-menu{
+      display:flex;flex-wrap:wrap;gap:16px;font-size:14px;
+    }
+    .nav-menu a{
+      color:var(--fg);opacity:.86;font-weight:600;
+      padding:6px 10px;border-radius:999px;
+      transition:background .18s ease,opacity .18s ease,transform .12s ease;
+    }
+    .nav-menu a:hover{
+      opacity:1;
+      background:rgba(15,23,42,.9);
+      transform:translateY(-1px);
+    }
+
+    /* HERO / PORTADA */
+    .hero{
+      padding:96px 20px 56px;
+      min-height:88vh;
+      display:flex;align-items:center;
+    }
+    .hero-inner{
+      max-width:1200px;margin:0 auto;
+      display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2.5fr);gap:32px;
+      align-items:center;
+    }
+    .hero-kicker{
+      display:inline-flex;align-items:center;gap:8px;
+      padding:4px 10px;
+      border-radius:999px;
+      background:rgba(15,23,42,.85);
+      border:1px solid rgba(148,163,184,.35);
+      font-size:11px;font-weight:600;color:var(--muted);
+      text-transform:uppercase;letter-spacing:.12em;
+    }
+    .hero-kicker span.chip-dot{
+      width:7px;height:7px;border-radius:999px;
+      background:radial-gradient(circle,#4ade80 0%,#16a34a 40%,transparent 70%);
+      box-shadow:0 0 0 4px rgba(34,197,94,.20);
+    }
+    .hero-title{
+      margin-top:14px;
+      font-size:clamp(32px,4vw,46px);
+      line-height:1.12;
+      font-weight:800;
+      background:linear-gradient(180deg,#f9fafb 0%,#dbeafe 40%,#a5b4fc 100%);
+      -webkit-background-clip:text;background-clip:text;color:transparent;
+      text-shadow:0 18px 50px rgba(0,0,0,.55);
+    }
+    .hero-subtitle{
+      margin-top:16px;
+      color:var(--muted);font-size:15px;font-weight:400;max-width:520px;
+    }
+    .hero-meta{
+      margin-top:24px;
+      display:grid;gap:10px;font-size:14px;color:#d1e0ff;
+    }
+    .meta-row{
+      display:flex;flex-wrap:wrap;gap:10px 20px;
+    }
+    .meta-label{opacity:.7;font-weight:500;min-width:120px}
+    .meta-value{font-weight:600}
+    .hero-chips{
+      margin-top:22px;
+      display:flex;flex-wrap:wrap;gap:8px;
+    }
+    .chip{
+      padding:6px 11px;border-radius:999px;
+      background:rgba(15,23,42,.86);
+      border:1px solid rgba(148,163,184,.40);
+      font-size:11px;text-transform:uppercase;font-weight:700;
+      letter-spacing:.08em;color:#e5edff;
+      display:flex;align-items:center;gap:6px;
+    }
+    .chip-indicator{
+      width:7px;height:7px;border-radius:999px;
+      background:radial-gradient(circle,#38bdf8 0%,#0ea5e9 40%,transparent 70%);
+    }
+    .hero-cta{
+      margin-top:26px;
+      display:flex;flex-wrap:wrap;gap:12px;
+    }
+    .btn{
+      border:none;cursor:pointer;
+      padding:13px 22px;border-radius:12px;
+      font-size:14px;font-weight:700;letter-spacing:.04em;
+      display:inline-flex;align-items:center;gap:8px;
+      transition:transform .15s ease,box-shadow .2s ease,background .2s ease,color .2s ease;
+      text-decoration:none;
+    }
+    .btn-primary{
+      background:var(--gradient-main);color:#f9fafb;
+      box-shadow:0 18px 45px rgba(8,47,73,.75);
+    }
+    .btn-primary:hover{
+      transform:translateY(-2px);
+      box-shadow:0 24px 60px rgba(8,47,73,.95);
+    }
+    .btn-ghost{
+      background:rgba(15,23,42,.9);
+      color:#e5edff;
+      border:1px solid rgba(148,163,184,.55);
+    }
+    .btn-ghost:hover{
+      background:rgba(15,23,42,1);
+      transform:translateY(-1px);
+    }
+    .hero-metrics{
+      margin-top:30px;
+      display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;
+    }
+    .metric-card{
+      border-radius:14px;
+      padding:14px 16px;
+      background:radial-gradient(circle at 0 0,rgba(56,189,248,.18),transparent 55%),
+                 radial-gradient(circle at 100% 100%,rgba(59,130,246,.18),transparent 60%),
+                 rgba(15,23,42,.95);
+      border:1px solid rgba(148,163,184,.55);
+      box-shadow:0 16px 40px rgba(15,23,42,.75);
+    }
+    .metric-label{
+      font-size:11px;text-transform:uppercase;letter-spacing:.13em;
+      color:#cbd5f5;font-weight:600;opacity:.9;
+    }
+    .metric-value{
+      margin-top:6px;font-size:19px;font-weight:800;
+    }
+    .metric-note{
+      margin-top:4px;font-size:11px;color:#cbd5f5;opacity:.9;
+    }
+
+    .hero-panel{
+      border-radius:22px;
+      background:
+        radial-gradient(circle at 0 0,rgba(56,189,248,.35),transparent 55%),
+        radial-gradient(circle at 100% 0,rgba(59,130,246,.35),transparent 60%),
+        var(--gradient-soft);
+      padding:18px 18px 20px;
+      box-shadow:0 28px 60px rgba(15,23,42,.95);
+      border:1px solid rgba(148,163,184,.45);
+      position:relative;overflow:hidden;
+    }
+    .hero-panel::before{
+      content:"";
+      position:absolute;inset:-40%;
+      background:radial-gradient(circle at 10% 0,rgba(8,47,73,.65),transparent 60%),
+                 radial-gradient(circle at 90% 120%,rgba(15,23,42,1),transparent 60%);
+      opacity:.7;
+    }
+    .hero-panel-inner{position:relative;z-index:1}
+    .panel-title{
+      font-size:13px;text-transform:uppercase;letter-spacing:.18em;
+      color:#e5edff;font-weight:700;opacity:.95;margin-bottom:10px;
+    }
+    .panel-badge-row{
+      display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;
+    }
+    .panel-badge{
+      font-size:11px;padding:4px 8px;border-radius:999px;
+      background:rgba(15,23,42,.88);border:1px solid rgba(148,163,184,.45);
+      display:flex;align-items:center;gap:6px;
+    }
+    .panel-body{
+      margin-top:10px;
+      padding:12px 12px 10px;
+      border-radius:14px;
+      background:rgba(15,23,42,.88);
+      border:1px solid rgba(148,163,184,.4);
+      font-size:12px;color:#dbe4ff;
+    }
+    .panel-grid{
+      display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
+    }
+    .panel-item-label{font-size:11px;opacity:.78;margin-bottom:2px}
+    .panel-item-value{font-size:13px;font-weight:600}
+    .panel-footer{
+      margin-top:10px;
+      padding-top:9px;
+      border-top:1px dashed rgba(148,163,184,.45);
+      font-size:11px;color:#cbd5f5;display:flex;justify-content:space-between;gap:10px;
+      flex-wrap:wrap;
+    }
+
+    /* SECCIONES GENERALES */
+    section{
+      padding:68px 20px 40px;
+    }
+    .container{max-width:1200px;margin:0 auto}
+    .section-header{
+      margin-bottom:24px;
+      display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;
+    }
+    .section-title{
+      font-size:clamp(22px,2.6vw,30px);font-weight:800;
+      background:linear-gradient(180deg,#f9fafb 0%,#dbeafe 40%,#a5b4fc 100%);
+      -webkit-background-clip:text;background-clip:text;color:transparent;
+    }
+    .section-kicker{
+      font-size:11px;text-transform:uppercase;letter-spacing:.14em;
+      color:var(--muted);font-weight:600;margin-bottom:6px;
+    }
+    .section-subtitle{
+      color:var(--muted);font-size:14px;max-width:560px;
+    }
+    .card{
+      border-radius:18px;
+      padding:22px 22px 20px;
+      background:rgba(15,23,42,.96);
+      border:1px solid rgba(148,163,184,.55);
+      box-shadow:0 24px 50px rgba(15,23,42,.9);
+    }
+    .card-soft{
+      background:rgba(15,23,42,.92);
+      border-style:dashed;
+    }
+    .card-title{
+      font-size:16px;font-weight:700;margin-bottom:4px;
+    }
+    .card-tagline{
+      font-size:12px;color:#cbd5f5;margin-bottom:14px;
+    }
+    .card-body{font-size:14px;color:#e5edff}
+    .card-body p{margin-bottom:10px}
+    .grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+    .grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+    .grid-auto{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+    .pill{
+      display:inline-flex;align-items:center;gap:6px;
+      padding:3px 9px;border-radius:999px;
+      font-size:11px;font-weight:600;
+      background:rgba(15,23,42,.9);
+      border:1px solid rgba(148,163,184,.5);
+      color:#dbe4ff;
+    }
+    .pill-dot{
+      width:7px;height:7px;border-radius:999px;
+      background:radial-gradient(circle,#22c55e 0%,#15803d 45%,transparent 70%);
+    }
+    .pill-warn .pill-dot{
+      background:radial-gradient(circle,#facc15 0%,#eab308 45%,transparent 70%);
+    }
+
+    /* LISTAS */
+    .list{
+      list-style:none;margin-top:6px;
+    }
+    .list li{
+      margin-bottom:6px;
+      padding-left:18px;
+      position:relative;
+      color:#dbe4ff;font-size:14px;
+    }
+    .list li::before{
+      content:"";
+      position:absolute;left:4px;top:8px;
+      width:6px;height:6px;border-radius:999px;
+      background:radial-gradient(circle,#38bdf8 0%,#0ea5e9 40%,transparent 70%);
+    }
+
+    /* ETIQUETAS, BADGES */
+    .badge-metric{
+      display:inline-flex;align-items:center;gap:6px;
+      padding:4px 8px;border-radius:999px;
+      font-size:11px;font-weight:600;
+    }
+    .badge-ok{
+      background:rgba(22,163,74,.22);
+      color:#bbf7d0;
+      border:1px solid rgba(34,197,94,.55);
+    }
+    .badge-warn{
+      background:rgba(245,158,11,.18);
+      color:#fef3c7;
+      border:1px solid rgba(245,158,11,.6);
+    }
+    .badge-bad{
+      background:rgba(239,68,68,.18);
+      color:#fecaca;
+      border:1px solid rgba(239,68,68,.6);
+    }
+
+    /* TABLAS RESPONSIVAS TIPO CARD */
+    .table-wrap{
+      margin-top:12px;
+      border-radius:16px;
+      border:1px solid rgba(148,163,184,.55);
+      background:rgba(15,23,42,.96);
+      overflow:hidden;
+    }
+    table{
+      width:100%;
+      border-collapse:collapse;
+      font-size:13px;
+    }
+    thead{background:rgba(15,23,42,1)}
+    th,td{
+      padding:10px 12px;
+      text-align:left;
+      border-bottom:1px solid rgba(148,163,184,.35);
+      vertical-align:top;
+    }
+    th{
+      font-size:12px;text-transform:uppercase;
+      letter-spacing:.08em;font-weight:700;
+      color:#e5edff;
+    }
+    tbody tr:nth-child(even){
+      background:rgba(15,23,42,.96);
+    }
+    tbody tr:nth-child(odd){
+      background:rgba(15,23,42,.92);
+    }
+    tbody tr:hover{
+      background:rgba(15,23,42,1);
+    }
+
+    /* BITÁCORA COMO TIMELINE */
+    .timeline{
+      margin-top:10px;
+      display:grid;gap:12px;
+    }
+    .timeline-item{
+      position:relative;
+      padding-left:18px;
+    }
+    .timeline-dot{
+      position:absolute;left:3px;top:6px;
+      width:9px;height:9px;border-radius:999px;
+      background:radial-gradient(circle,#38bdf8 0%,#0ea5e9 45%,transparent 75%);
+      box-shadow:0 0 0 4px rgba(56,189,248,.25);
+    }
+    .timeline-header{
+      display:flex;align-items:center;gap:8px;
+      font-size:12px;color:#cbd5f5;margin-bottom:4px;
+    }
+    .timeline-date{
+      font-weight:600;
+    }
+    .timeline-tag{
+      padding:2px 7px;border-radius:999px;
+      background:rgba(15,23,42,1);
+      border:1px solid rgba(148,163,184,.5);
+      font-size:10px;text-transform:uppercase;letter-spacing:.09em;
+    }
+    .timeline-title{
+      font-size:14px;font-weight:600;margin-bottom:4px;color:#e5edff;
+    }
+    .timeline-body{
+      font-size:13px;color:#cbd5f5;
+    }
+
+    /* FOOTER */
+    footer{
+      padding:40px 20px 26px;
+      border-top:1px solid rgba(148,163,184,.4);
+      margin-top:40px;
+      background:radial-gradient(circle at 0 0,rgba(56,189,248,.18),transparent 60%),
+                 radial-gradient(circle at 100% 100%,rgba(30,64,175,.24),transparent 65%),
+                 rgba(15,23,42,1);
+    }
+    .footer-inner{
+      max-width:1200px;margin:0 auto;
+      display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;
+      font-size:12px;color:#cbd5f5;
+    }
+
+    /* RESPONSIVE */
+    @media(max-width:1024px){
+      .hero-inner{grid-template-columns:1fr}
+      .hero-panel{margin-top:16px}
+    }
+    @media(max-width:768px){
+      .nav-inner{flex-direction:column;align-items:flex-start}
+      .hero{padding-top:88px}
+      .hero-cta{flex-direction:column;align-items:stretch}
+      .hero-metrics{grid-template-columns:1fr}
+      .grid-2,.grid-3{grid-template-columns:1fr}
+      .section-header{flex-direction:column;align-items:flex-start}
+      .table-wrap{border:none;background:transparent}
+      table{border-collapse:separate;border-spacing:0 12px}
+      thead{display:none}
+      tbody tr{
+        display:block;
+        background:rgba(15,23,42,.98);
+        border-radius:14px;
+        box-shadow:0 16px 40px rgba(15,23,42,.96);
+        border:1px solid rgba(148,163,184,.6);
+        margin-bottom:10px;
+      }
+      td{
+        display:flex;
+        padding:8px 10px;
+        border-bottom:none;
+      }
+      td::before{
+        content:attr(data-label);
+        flex:0 0 40%;
+        font-weight:600;
+        font-size:11px;
+        text-transform:uppercase;
+        letter-spacing:.08em;
+        color:#9ca3ff;
+        padding-right:8px;
+      }
+    }
+    @media(max-width:480px){
+      .hero-title{font-size:26px}
+      .hero-subtitle{font-size:13px}
+      .card{padding:18px 16px}
+      .hero-panel{padding:16px}
+    }
+  </style>
+</head>
+<body>
+  <!-- NAV -->
+  <nav class="nav">
+    <div class="nav-inner">
+      <div class="brand">
+        <div class="brand-logo"></div>
+        <div>
+          Informe de Resultados · Sistema de Gestión de Inventario
+        </div>
+      </div>
+      <div class="nav-menu">
+        <a href="#portada">Portada</a>
+        <a href="#introduccion">Introducción</a>
+        <a href="#recursos">Recursos utilizados</a>
+        <a href="#resultados">Resultados</a>
+        <a href="#bitacora">Bitácora</a>
+        <a href="#marcos">Buenas prácticas</a>
+        <a href="#conclusiones">Conclusiones</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- PORTADA / HERO -->
+  <header id="portada" class="hero">
+    <div class="hero-inner">
+      <div>
+        <div class="hero-kicker">
+          <span class="chip-dot"></span>
+          Informe de resultados del comportamiento del software
+        </div>
+        <h1 class="hero-title">
+          Sistema de Gestión de Inventario – Informe de Resultados del Comportamiento del Software
+        </h1>
+        <p class="hero-subtitle">
+          Documento técnico que consolida métricas, pruebas, trazabilidad y bitácora
+          del proyecto <strong>Sistema de Gestión de Inventario</strong>, alineado a los marcos <strong>ISO 25010, CMMI, IEEE 829 e ITIL</strong>.
+        </p>
+
+        <div class="hero-meta">
+          <div class="meta-row">
+            <span class="meta-label">Proyecto formativo:</span>
+            <span class="meta-value">Sistema de Gestión de Inventario</span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-label">Programa de formación:</span>
+            <span class="meta-value">Análisis y Desarrollo de Software</span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-label">Aprendiz:</span>
+            <span class="meta-value">Andres Giovanny Vasco</span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-label">Institución:</span>
+            <span class="meta-value">SENA – Servicio Nacional de Aprendizaje</span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-label">Fecha de presentación:</span>
+            <span class="meta-value">Noviembre 2025</span>
+          </div>
+        </div>
+
+        <div class="hero-chips">
+          <span class="chip"><span class="chip-indicator"></span>ISO 25010 · 87.5% calidad</span>
+          <span class="chip"><span class="chip-indicator"></span>CMMI · 100% trazabilidad</span>
+          <span class="chip"><span class="chip-indicator"></span>IEEE 829 · 8/8 casos aprobados</span>
+          <span class="chip"><span class="chip-indicator"></span>ITIL · 100% incidencias resueltas</span>
+        </div>
+
+        <div class="hero-cta">
+          <a href="#resultados" class="btn btn-primary">
+            Ver resultados del comportamiento
+          </a>
+          <a href="#recursos" class="btn btn-ghost">
+            Resumen de recursos utilizados
+          </a>
+        </div>
+
+        <div class="hero-metrics">
+          <div class="metric-card">
+            <div class="metric-label">Calidad del producto (ISO 25010)</div>
+            <div class="metric-value">87.5%</div>
+            <div class="metric-note">
+              7 de 8 características cumplen. Nivel de calidad: ALTO.
+            </div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Cobertura y pruebas (IEEE 829)</div>
+            <div class="metric-value">85% · 8/8</div>
+            <div class="metric-note">
+              85% de cobertura de código y 8/8 casos de prueba aprobados.
+            </div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Trazabilidad (CMMI)</div>
+            <div class="metric-value">100%</div>
+            <div class="metric-note">
+              6 requisitos funcionales cubiertos con 18 casos de prueba vinculados.
+            </div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Desempeño y defectos</div>
+            <div class="metric-value">1.2 s · 1.54/KLOC</div>
+            <div class="metric-note">
+              Tiempo de respuesta promedio 1.2 s y densidad de defectos 1.54 por KLOC.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="hero-panel" aria-label="Resumen ejecutivo del informe">
+        <div class="hero-panel-inner">
+          <div class="panel-title">Informe de Resultados</div>
+          <div class="panel-body">
+            <div class="panel-grid">
+              <div>
+                <div class="panel-item-label">ISO 25010</div>
+                <div class="panel-item-value">
+                  <span class="badge-metric badge-ok">87.5% calidad · ALTO</span>
+                </div>
+              </div>
+              <div>
+                <div class="panel-item-label">CMMI</div>
+                <div class="panel-item-value">
+                  <span class="badge-metric badge-ok">100% trazabilidad</span>
+                </div>
+              </div>
+              <div>
+                <div class="panel-item-label">IEEE 829</div>
+                <div class="panel-item-value">
+                  <span class="badge-metric badge-ok">8/8 casos aprobados</span>
+                </div>
+              </div>
+              <div>
+                <div class="panel-item-label">Cobertura de pruebas</div>
+                <div class="panel-item-value">
+                  <span class="badge-metric badge-ok">85% cobertura</span>
+                </div>
+              </div>
+              <div>
+                <div class="panel-item-label">Rendimiento</div>
+                <div class="panel-item-value">
+                  <span class="badge-metric badge-ok">1.2 s respuesta</span>
+                </div>
+              </div>
+              <div>
+                <div class="panel-item-label">Defectos</div>
+                <div class="panel-item-value">
+                  <span class="badge-metric badge-warn">5 defectos · 1.54/KLOC</span>
+                </div>
+              </div>
+            </div>
+            <div class="panel-footer">
+              <span>Repositorio: <a href="https://github.com/giovasdev/inventario_app" target="_blank">giovasdev/inventario_app</a></span>
+              <span>Proyecto: Sistema de Gestión de Inventario · Versión 1.0.0</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </header>
+
+  <!-- INTRODUCCIÓN -->
+  <section id="introduccion">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <div class="section-kicker">Introducción</div>
+          <h2 class="section-title">Propósito del informe y alcance de la evaluación</h2>
+        </div>
+        <p class="section-subtitle">
+          El presente informe consolida los resultados cuantitativos y cualitativos del comportamiento del software,
+          derivados de los instrumentos de calidad diseñados, diligenciados y documentados en el proyecto
+          <strong>Sistema de Gestión de Inventario</strong>.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <article class="card">
+          <h3 class="card-title">Objetivo del informe de resultados</h3>
+          <br>
+          <p class="card-tagline">
+            Evidenciar, con datos trazables, el nivel de calidad alcanzado por el sistema y su alineación con buenas prácticas.
+          </p>
+          <div class="card-body">
+            <p>
+              Este informe presenta el <strong>comportamiento real del software</strong> a partir de la información
+              registrada en la lista de verificación de calidad (ISO 25010), la matriz de trazabilidad (CMMI),
+              el plan y resultados de pruebas (IEEE 829), las métricas de calidad y el registro de incidencias (ITIL).
+            </p>
+            <p>
+              La información se presenta como un <strong>informe técnico</strong>, integrando la bitácora
+              cronológica de actividades y los artefactos generados.
+            </p>
+          </div>
+        </article>
+
+        <article class="card card-soft">
+          <h3 class="card-title">Alcance y evidencias consideradas</h3>
+          <p class="card-tagline">
+            El informe integra todos los instrumentos diligenciados sobre el proyecto sistema de gestión de inventario.
+          </p>
+          <div class="card-body">
+            <p>El alcance de la evaluación cubre:</p>
+            <ul class="list">
+              <li>
+                <strong>Producto software:</strong> Sistema de Gestión de Inventario web con autenticación, CRUD
+                de productos y categorías, control de stock y dashboard de indicadores.
+              </li>
+              <li>
+                <strong>Dimensiones de calidad ISO 25010:</strong> funcionalidad, usabilidad, rendimiento, seguridad,
+                compatibilidad, mantenibilidad, portabilidad y fiabilidad.
+              </li>
+              <li>
+                <strong>Procesos de ingeniería (CMMI):</strong> gestión de requisitos, medición y análisis, trazabilidad
+                end‑to‑end de 6 requisitos (REQ‑001 a REQ‑006) con 18 casos de prueba vinculados.
+              </li>
+              <li>
+                <strong>Pruebas (IEEE 829):</strong> diseño y ejecución de 8 casos de prueba funcionales,
+                de seguridad y rendimiento, con resultados 8/8 aprobados y cobertura de código del 85%.
+              </li>
+              <li>
+                <strong>Gestión de incidencias (ITIL):</strong> registro y resolución de 3 incidencias
+                (1 crítica, 1 alta, 1 media) con tasa de resolución del 100% y tiempo promedio de 48 horas.
+              </li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESUMEN DE RECURSOS UTILIZADOS -->
+  <section id="recursos">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <div class="section-kicker">Resumen de recursos utilizados</div>
+          <h2 class="section-title">Recursos, métricas y criterios aplicados en la evaluación</h2>
+        </div>
+        <p class="section-subtitle">
+          Esta sección consolida el equipo evaluador, las métricas, ponderaciones, fidelidades de medición,
+          criterios de aprobación, infraestructura y tipos de prueba realmente utilizados en el proyecto.
+        </p>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:20px">
+        <article class="card">
+          <h3 class="card-title">Equipo evaluador y roles</h3>
+          <div class="card-body">
+            <p>El proceso de evaluación se realizó de forma integral por el siguiente equipo:</p>
+            <ul class="list">
+              <li><strong>Desarrollador principal:</strong> Andres Giovanny Vasco (Diseño, desarrollo y pruebas).</li>
+              <li><strong>Equipo de Desarrollo:</strong> responsable de la lista de verificación ISO 25010 y métricas de código.</li>
+              <li><strong>Líder de Proyecto:</strong> responsable de la matriz de trazabilidad y análisis de cobertura (CMMI).</li>
+              <li><strong>Equipo de Calidad (QA):</strong> responsable del plan de pruebas y registro de incidencias (IEEE 829, ITIL).</li>
+            </ul>
+            <span class="pill" style="margin-top:8px;display:inline-flex">
+              <span class="pill-dot"></span> Evaluación interna con enfoque en mejora continua
+            </span>
+          </div>
+        </article>
+
+        <article class="card card-soft">
+          <h3 class="card-title">Recursos de infraestructura</h3>
+          <div class="card-body">
+            <p>La evaluación se ejecutó en un entorno controlado con las siguientes características:</p>
+            <ul class="list">
+              <li>
+                <strong>Entorno de ejecución:</strong> aplicación web desplegada en entorno de desarrollo con
+                disponibilidad medida del 99.2%.
+              </li>
+              <li>
+                <strong>Navegadores:</strong> pruebas en Chrome, Firefox, Safari y Edge con interfaz responsive
+                en móviles y tablets.
+              </li>
+              <li>
+                <strong>Recursos de sistema:</strong> uso promedio de CPU 35%, memoria 245 MB,
+                dentro de los objetivos (&lt; 70% CPU, &lt; 500 MB RAM).
+              </li>
+              <li>
+                <strong>Repositorio de código:</strong> GitHub (<a href="https://github.com/giovasdev/inventario_app" target="_blank">giovasdev/inventario_app</a>),
+                con control de versiones y documentación (README).
+              </li>
+            </ul>
+          </div>
+        </article>
+      </div>
+
+      <!-- TABLA RESUMEN DE MÉTRICAS Y CRITERIOS -->
+      <article class="card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap">
+          <div>
+            <h3 class="card-title">Métricas, ponderación, fidelidades y criterios de aprobación</h3>
+            <p class="card-tagline">
+              Instrumentos hechos y aplicados sobre el código y la ejecución real del sistema.
+            </p>
+          </div>
+          <span class="pill">
+            <span class="pill-dot"></span>
+            Basado en ISO 25010 · CMMI · IEEE 829 · ITIL
+          </span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Métrica / Indicador</th>
+                <th>Fuente / Instrumento</th>
+                <th>Fidelidad de medición</th>
+                <th>Criterio de aprobación</th>
+                <th>Resultado obtenido</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-label="Métrica / Indicador">
+                  Calidad del producto (8 características ISO 25010)
+                </td>
+                <td data-label="Fuente / Instrumento">
+                  Lista de Verificación de Calidad – ISO 25010
+                </td>
+                <td data-label="Fidelidad de medición">
+                  Revisión sistemática de 8 características con checklist y evidencia en código y UI.
+                </td>
+                <td data-label="Criterio de aprobación">
+                  ≥ 80% de características con estado “Cumple”.
+                </td>
+                <td data-label="Resultado obtenido">
+                  <span class="badge-metric badge-ok">87.5% · 7/8 características cumplen</span>
+                </td>
+              </tr>
+              <tr>
+                <td data-label="Métrica / Indicador">
+                  Trazabilidad de requisitos (REQ‑001 a REQ‑006)
+                </td>
+                <td data-label="Fuente / Instrumento">
+                  Matriz de Trazabilidad – CMMI Gestión de Requisitos
+                </td>
+                <td data-label="Fidelidad de medición">
+                  Asociación de cada requisito con diseño, implementación y casos de prueba (18 en total).
+                </td>
+                <td data-label="Criterio de aprobación">
+                  100% de requisitos con al menos un caso de prueba vinculado.
+                </td>
+                <td data-label="Resultado obtenido">
+                  <span class="badge-metric badge-ok">100% trazabilidad · 6/6 requisitos cubiertos</span>
+                </td>
+              </tr>
+              <tr>
+                <td data-label="Métrica / Indicador">
+                  Cobertura y resultados de pruebas
+                </td>
+                <td data-label="Fuente / Instrumento">
+                  Plan de Pruebas y Casos – IEEE 829
+                </td>
+                <td data-label="Fidelidad de medición">
+                  Ejecución de 8 casos de prueba con registro de resultados y defectos encontrados.
+                </td>
+                <td data-label="Criterio de aprobación">
+                  ≥ 80% de cobertura y 100% de casos críticos aprobados.
+                </td>
+                <td data-label="Resultado obtenido">
+                  <span class="badge-metric badge-ok">85% cobertura · 8/8 casos aprobados</span>
+                </td>
+              </tr>
+              <tr>
+                <td data-label="Métrica / Indicador">
+                  Densidad de defectos y gestión de incidencias
+                </td>
+                <td data-label="Fuente / Instrumento">
+                  Registro de Incidencias – ITIL · Métricas de Calidad – CMMI
+                </td>
+                <td data-label="Fidelidad de medición">
+                  Conteo de defectos por KLOC y seguimiento del ciclo de vida de incidencias.
+                </td>
+                <td data-label="Criterio de aprobación">
+                  Densidad ≤ 2 defectos/KLOC y ≥ 80% de incidencias resueltas.
+                </td>
+                <td data-label="Resultado obtenido">
+                  <span class="badge-metric badge-ok">1.54 defectos/KLOC · 3/3 incidencias resueltas (100%)</span>
+                </td>
+              </tr>
+              <tr>
+                <td data-label="Métrica / Indicador">
+                  Rendimiento y tiempo de respuesta
+                </td>
+                <td data-label="Fuente / Instrumento">
+                  Métricas de Rendimiento – CMMI Medición y Análisis
+                </td>
+                <td data-label="Fidelidad de medición">
+                  Medición de tiempo de respuesta promedio y carga de página en operaciones críticas.
+                </td>
+                <td data-label="Criterio de aprobación">
+                  Tiempo de respuesta < 3 s y carga de página < 5 s.
+                </td>
+                <td data-label="Resultado obtenido">
+                  <span class="badge-metric badge-ok">1.2 s promedio · 2.8 s carga de página</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- RESULTADOS DEL COMPORTAMIENTO DEL SOFTWARE -->
+  <section id="resultados">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <div class="section-kicker">Resultados del comportamiento del software</div>
+          <h2 class="section-title">Análisis integrado de métricas, pruebas y defectos</h2>
+        </div>
+        <p class="section-subtitle">
+          A partir de los instrumentos diligenciados, se presenta el comportamiento del sistema en términos
+          de calidad del producto, cobertura de pruebas, rendimiento, defectos y trazabilidad.
+        </p>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:18px">
+        <article class="card">
+          <h3 class="card-title">Calidad del producto (ISO 25010)</h3>
+          <div class="card-body">
+            <p>
+              La lista de verificación de calidad evaluó 8 características del modelo ISO 25010
+              obteniendo un <strong>87.5% de cumplimiento</strong>, equivalente a
+              <strong>7 de 8 características en estado “Cumple”</strong>. La única característica
+              pendiente es la <strong>portabilidad</strong>, asociada a la no implementación
+              de contenedores Docker.
+            </p>
+            <ul class="list">
+              <li>Funcionalidad, usabilidad, rendimiento, seguridad, compatibilidad, mantenibilidad y fiabilidad: cumplen.</li>
+              <li>Portabilidad: no cumple por falta de containerización y scripts de despliegue estandarizados.</li>
+              <li>Conclusión: el nivel de calidad general es <strong>ALTO</strong>, con foco de mejora específico en despliegue.</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="card">
+          <h3 class="card-title">Pruebas, cobertura y desempeño (IEEE 829)</h3>
+          <div class="card-body">
+            <p>
+              El plan de pruebas, basado en IEEE 829, definió y ejecutó
+              <strong>8 casos de prueba</strong> que cubren operaciones CRUD, autenticación,
+              alertas de stock y rendimiento.
+            </p>
+            <ul class="list">
+              <li><strong>Casos ejecutados:</strong> 8.</li>
+              <li><strong>Casos aprobados:</strong> 8/8 (100%); no se registran casos fallidos al cierre.</li>
+              <li><strong>Cobertura de código:</strong> 85%, por encima del objetivo mínimo del 80%.</li>
+              <li><strong>Rendimiento:</strong> tiempo de respuesta promedio de las operaciones críticas de 1.2 s.</li>
+            </ul>
+            <p>
+              El comportamiento del software bajo las pruebas definidas confirma que el sistema
+              responde de forma correcta y oportuna a los escenarios definidos en el plan IEEE 829.
+            </p>
+          </div>
+        </article>
+
+        <article class="card">
+          <h3 class="card-title">Defectos y densidad (CMMI · ITIL)</h3>
+          <div class="card-body">
+            <p>
+              Durante la fase de pruebas se identificaron <strong>5 defectos</strong>, documentados en el registro
+              de incidencias y en las métricas de calidad.
+            </p>
+            <ul class="list">
+              <li><strong>Densidad de defectos:</strong> 1.54 defectos/KLOC sobre ~3 245 LOC (dentro del rango aceptable &lt; 2.0).</li>
+              <li>
+                <strong>Incidencias registradas (ITIL):</strong> INC‑001 (crítica), INC‑002 (alta), INC‑003 (media),
+                todas con estado <strong>Resuelto</strong>.
+              </li>
+              <li>
+                <strong>Tasa de resolución:</strong> 100% de incidencias resueltas; tiempo promedio de resolución 48 horas
+                (INC‑001 resuelta en 24 horas).
+              </li>
+            </ul>
+            <p>
+              El comportamiento del software frente a defectos muestra un proceso de corrección efectivo y una
+              estabilización adecuada antes del cierre del ciclo de pruebas.
+            </p>
+          </div>
+        </article>
+      </div>
+
+      <!-- TABLA DE RESULTADOS DETALLADOS -->
+      <article class="card card-soft">
+        <h3 class="card-title">Tabla de resultados consolidados</h3>
+        <p class="card-tagline">
+          Resultados numéricos derivados de los instrumentos de calidad aplicados al Sistema de Gestión de Inventario.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Dimensión evaluada</th>
+                <th>Indicador clave</th>
+                <th>Valor</th>
+                <th>Umbral / Referencia</th>
+                <th>Estado</th>
+                <th>Comentario técnico</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-label="Dimensión evaluada">Calidad del producto (ISO 25010)</td>
+                <td data-label="Indicador clave">Porcentaje de características que cumplen</td>
+                <td data-label="Valor"><strong>87.5%</strong> (7/8)</td>
+                <td data-label="Umbral / Referencia">≥ 80%</td>
+                <td data-label="Estado"><span class="badge-metric badge-ok">Cumple</span></td>
+                <td data-label="Comentario técnico">
+                  Todas las características excepto portabilidad cumplen. La portabilidad requiere contenedores Docker
+                  y scripts de despliegue estándar.
+                </td>
+              </tr>
+              <tr>
+                <td data-label="Dimensión evaluada">Pruebas funcionales y de seguridad (IEEE 829)</td>
+                <td data-label="Indicador clave">Casos de prueba aprobados</td>
+                <td data-label="Valor">8/8 casos aprobados</td>
+                <td data-label="Umbral / Referencia">100% de casos críticos aprobados</td>
+                <td data-label="Estado"><span class="badge-metric badge-ok">Cumple</span></td>
+                <td data-label="Comentario técnico">
+                  Los casos CP‑001 a CP‑008 cubren creación, validaciones, actualización, eliminación,
+                  login, control de stock y rendimiento con resultados satisfactorios.
+                </td>
+              </tr>
+              <tr>
+                <td data-label="Dimensión evaluada">Cobertura de pruebas</td>
+                <td data-label="Indicador clave">Cobertura de código</td>
+                <td data-label="Valor"><strong>85%</strong></td>
+                <td data-label="Umbral / Referencia">> 80%</td>
+                <td data-label="Estado"><span class="badge-metric badge-ok">Cumple</span></td>
+                <td data-label="Comentario técnico">
+                  La cobertura fue medida sobre módulos clave (productos, categorías, autenticación,
+                  stock y dashboard), superando el objetivo definido en planeación.
+                </td>
+              </tr>
+              <tr>
+                <td data-label="Dimensión evaluada">Trazabilidad de requisitos (CMMI)</td>
+                <td data-label="Indicador clave">Requisitos con pruebas asociadas</td>
+                <td data-label="Valor">6/6 requisitos con 18 casos de prueba vinculados</td>
+                <td data-label="Umbral / Referencia">100% de requisitos cubiertos</td>
+                <td data-label="Estado"><span class="badge-metric badge-ok">Cumple</span></td>
+                <td data-label="Comentario técnico">
+                  La matriz de trazabilidad permite seguir cada requisito desde la especificación hasta
+                  la verificación, facilitando el análisis de impacto y el mantenimiento.
+                </td>
+              </tr>
+              <tr>
+                <td data-label="Dimensión evaluada">Rendimiento</td>
+                <td data-label="Indicador clave">Tiempo de respuesta promedio</td>
+                <td data-label="Valor"><strong>1.2 s</strong> · carga de página 2.8 s</td>
+                <td data-label="Umbral / Referencia">Tiempo < 3 s · carga < 5 s</td>
+                <td data-label="Estado"><span class="badge-metric badge-ok">Cumple</span></td>
+                <td data-label="Comentario técnico">
+                  El sistema responde de forma fluida en operaciones críticas de inventario, dentro de los
+                  tiempos definidos como meta de rendimiento.
+                </td>
+              </tr>
+              <tr>
+                <td data-label="Dimensión evaluada">Defectos y estabilidad</td>
+                <td data-label="Indicador clave">Densidad de defectos</td>
+                <td data-label="Valor"><strong>1.54 defectos/KLOC</strong> (5 defectos en ~3 245 LOC)</td>
+                <td data-label="Umbral / Referencia">≤ 2 defectos/KLOC</td>
+                <td data-label="Estado"><span class="badge-metric badge-ok">Cumple</span></td>
+                <td data-label="Comentario técnico">
+                  La densidad se encuentra dentro de parámetros aceptables para aplicaciones web de esta naturaleza.
+                </td>
+              </tr>
+              <tr>
+                <td data-label="Dimensión evaluada">Gestión de incidencias (ITIL)</td>
+                <td data-label="Indicador clave">Incidencias resueltas</td>
+                <td data-label="Valor">3/3 incidencias resueltas · 100%</td>
+                <td data-label="Umbral / Referencia">≥ 80% de resolución</td>
+                <td data-label="Estado"><span class="badge-metric badge-ok">Cumple</span></td>
+                <td data-label="Comentario técnico">
+                  La incidencia crítica INC‑001 (eliminación de producto con stock > 0) se resolvió en 24 horas,
+                  evitando inconsistencias en el inventario.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- BITÁCORA DE PROCESOS DOCUMENTADOS (INTEGRADA EN ESTILO LANDING) -->
+  <section id="bitacora">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <div class="section-kicker">Bitácora de procesos documentados</div>
+          <h2 class="section-title">Registro cronológico de actividades de calidad</h2>
+        </div>
+        <p class="section-subtitle">
+          La siguiente bitácora integra la información, presentando las actividades de calidad
+          realizadas, los instrumentos utilizados y los resultados obtenidos en cada fecha.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <article class="card">
+          <h3 class="card-title">Visión general de la bitácora</h3>
+          <div class="card-body">
+            <p>
+              El registro muestra cómo, de forma progresiva, se fueron aplicando los marcos de trabajo
+              ISO 25010, CMMI, IEEE 829 e ITIL sobre el proyecto Inventario App, generando evidencia
+              cuantificable para el informe de resultados.
+            </p>
+            <ul class="list">
+              <li>La evaluación inicial de calidad (ISO 25010) estableció el 87.5% de cumplimiento.</li>
+              <li>La construcción de la matriz de trazabilidad (CMMI) aseguró el 100% de trazabilidad.</li>
+              <li>La ejecución del plan de pruebas (IEEE 829) dio lugar al 85% de cobertura y 8/8 casos aprobados.</li>
+              <li>Las métricas de calidad y el registro de incidencias (CMMI + ITIL) consolidaron los indicadores finales.</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="card card-soft">
+          <h3 class="card-title">Bitácora cronológica (resumen)</h3>
+          <div class="timeline">
+            <div class="timeline-item">
+              <div class="timeline-dot"></div>
+              <div class="timeline-header">
+                <span class="timeline-date">01/11/2025</span>
+                <span class="timeline-tag">ISO 25010</span>
+              </div>
+              <div class="timeline-title">Evaluación de calidad del producto</div>
+              <div class="timeline-body">
+                Evaluación de 8 características (funcionalidad, usabilidad, rendimiento, seguridad,
+                compatibilidad, mantenibilidad, portabilidad y fiabilidad) mediante lista de verificación.
+                Resultado: <strong>87.5% de cumplimiento</strong>; nivel ALTO. Se identifica portabilidad
+                como punto de mejora.
+              </div>
+            </div>
+
+            <div class="timeline-item">
+              <div class="timeline-dot"></div>
+              <div class="timeline-header">
+                <span class="timeline-date">02/11/2025</span>
+                <span class="timeline-tag">ISO 25010</span>
+              </div>
+              <div class="timeline-title">Actualización de hallazgos y plan de acción</div>
+              <div class="timeline-body">
+                Definición de acciones: implementar Docker para portabilidad, mantener cobertura de pruebas ≥ 80%
+                y programar auditorías periódicas de seguridad. Se documentan decisiones en el repositorio del proyecto.
+              </div>
+            </div>
+
+            <div class="timeline-item">
+              <div class="timeline-dot"></div>
+              <div class="timeline-header">
+                <span class="timeline-date">03/11/2025</span>
+                <span class="timeline-tag">CMMI</span>
+              </div>
+              <div class="timeline-title">Construcción de la Matriz de Trazabilidad</div>
+              <div class="timeline-body">
+                Vinculación de 6 requisitos funcionales (REQ‑001 a REQ‑006) con elementos de diseño,
+                implementación y 18 casos de prueba. Se alcanza <strong>100% de trazabilidad</strong>,
+                facilitando el análisis de impacto de cambios.
+              </div>
+            </div>
+
+            <div class="timeline-item">
+              <div class="timeline-dot"></div>
+              <div class="timeline-header">
+                <span class="timeline-date">04/11/2025</span>
+                <span class="timeline-tag">IEEE 829</span>
+              </div>
+              <div class="timeline-title">Ejecución del Plan de Pruebas</div>
+              <div class="timeline-body">
+                Ejecución de 8 casos de prueba, cubriendo operaciones CRUD, autenticación, alertas
+                de stock y rendimiento. Resultado: <strong>8/8 casos aprobados</strong> y
+                <strong>85% de cobertura de código</strong>, sin fallos bloqueantes al cierre.
+              </div>
+            </div>
+
+            <div class="timeline-item">
+              <div class="timeline-dot"></div>
+              <div class="timeline-header">
+                <span class="timeline-date">05/11/2025</span>
+                <span class="timeline-tag">CMMI</span>
+              </div>
+              <div class="timeline-title">Medición de métricas de calidad</div>
+              <div class="timeline-body">
+                Cálculo de KPIs: complejidad ciclomática promedio 7.2 (&lt; 10),
+                cobertura 85%, tiempo de respuesta 1.2 s, densidad de defectos 1.54/KLOC.
+                Todas las métricas se encuentran dentro de los objetivos fijados.
+              </div>
+            </div>
+
+            <div class="timeline-item">
+              <div class="timeline-dot"></div>
+              <div class="timeline-header">
+                <span class="timeline-date">05/11/2025</span>
+                <span class="timeline-tag">ITIL</span>
+              </div>
+              <div class="timeline-title">Gestión de incidencias</div>
+              <div class="timeline-body">
+                Registro de 3 incidencias: INC‑001 (crítica, eliminación de producto con stock &gt; 0),
+                INC‑002 (alta, validación de email), INC‑003 (media, visualización de gráficos en Safari).
+                Resultado: <strong>3/3 incidencias resueltas</strong> con tiempo promedio de 48 horas.
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- BUENAS PRÁCTICAS SEGÚN MARCOS -->
+  <section id="marcos">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <div class="section-kicker">Buenas prácticas aplicadas</div>
+          <h2 class="section-title">Aplicación explícita de ISO 25010, CMMI, IEEE 829 e ITIL</h2>
+        </div>
+        <p class="section-subtitle">
+          Esta sección describe cómo se aplicaron los marcos de trabajo en el proyecto, y cómo sus buenas
+          prácticas se reflejan en los resultados obtenidos.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <article class="card">
+          <h3 class="card-title">ISO 25010 – Modelo de Calidad del Producto</h3>
+          <p class="card-tagline">
+            Evaluación sistemática de 8 características de calidad con checklist formal.
+          </p>
+          <div class="card-body">
+            <p>Buenas prácticas aplicadas:</p>
+            <ul class="list">
+              <li>Definición explícita de características a evaluar: funcionalidad, usabilidad, rendimiento, seguridad, compatibilidad, mantenibilidad, portabilidad y fiabilidad.</li>
+              <li>Uso de criterios verificables por característica, con evidencia en código, UI y comportamiento del sistema.</li>
+              <li>Registro de cumplimiento por característica, con cálculo de porcentaje global de calidad (87.5%).</li>
+            </ul>
+            <p>Impacto en el resultado:</p>
+            <ul class="list">
+              <li>Identificación temprana del riesgo de portabilidad, que se documenta como recomendación principal.</li>
+              <li>Validación de que el resto de características presentan un nivel de calidad alto para el contexto del proyecto.</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="card">
+          <h3 class="card-title">CMMI – Gestión de Requisitos y Medición</h3>
+          <p class="card-tagline">
+            Trazabilidad end‑to‑end y métricas de calidad como soporte a decisiones.
+          </p>
+          <div class="card-body">
+            <p>Buenas prácticas aplicadas:</p>
+            <ul class="list">
+              <li>Construcción de una matriz de trazabilidad que vincula requisitos, diseño, código y casos de prueba.</li>
+              <li>Definición y seguimiento de métricas clave: LOC, complejidad, cobertura, duplicación de código y deuda técnica.</li>
+              <li>Uso de KPIs de rendimiento y defectos para evaluar el estado del producto frente a objetivos cuantitativos.</li>
+            </ul>
+            <p>Impacto en el resultado:</p>
+            <ul class="list">
+              <li>Trazabilidad del 100% de requisitos con 18 casos de prueba asociados, reduciendo el riesgo de omisiones.</li>
+              <li>Cumplimiento de las metas de complejidad (7.2 &lt; 10) y cobertura (85% &gt; 80%).</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="card">
+          <h3 class="card-title">IEEE 829 – Plan y Casos de Prueba</h3>
+          <p class="card-tagline">
+            Documentación formal del plan de pruebas y sus resultados.
+          </p>
+          <div class="card-body">
+            <p>Buenas prácticas aplicadas:</p>
+            <ul class="list">
+              <li>Definición clara del objetivo del plan de pruebas y del alcance (incluye/excluye) según IEEE 829.</li>
+              <li>Diseño de casos de prueba con ID, descripción, tipo, prioridad, resultado esperado y estado.</li>
+              <li>Registro de resultados de ejecución, incluyendo defectos encontrados y su relación con incidencias.</li>
+            </ul>
+            <p>Impacto en el resultado:</p>
+            <ul class="list">
+              <li>8/8 casos de prueba aprobados, evidenciando que el sistema cumple con los requisitos funcionales y de seguridad definidos.</li>
+              <li>Cálculo de cobertura de código y tiempo de ejecución promedio (1.2 s), integrados a las métricas de calidad.</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="card">
+          <h3 class="card-title">ITIL – Gestión de Incidencias</h3>
+          <p class="card-tagline">
+            Ciclo de vida completo de incidencias críticas, altas y medias.
+          </p>
+          <div class="card-body">
+            <p>Buenas prácticas aplicadas:</p>
+            <ul class="list">
+              <li>Registro estructurado de incidencias con ID, fecha, descripción, severidad, módulo afectado, responsable y estado.</li>
+              <li>Priorización de la incidencia crítica INC‑001 relacionada con la eliminación de productos con stock mayor que cero.</li>
+              <li>Documentación de pasos para reproducir, impacto y solución implementada, con tiempos de resolución medidos.</li>
+            </ul>
+            <p>Impacto en el resultado:</p>
+            <ul class="list">
+              <li>Resolución del 100% de las incidencias registradas, con un tiempo promedio de 48 horas.</li>
+              <li>Mejora directa en la integridad de los datos de inventario y en la experiencia del usuario final.</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONCLUSIONES FINALES -->
+  <section id="conclusiones">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <div class="section-kicker">Conclusiones finales</div>
+          <h2 class="section-title">Juicio técnico sobre el comportamiento del software</h2>
+        </div>
+        <p class="section-subtitle">
+          El análisis integrado de instrumentos, métricas y bitácora permite emitir un juicio de valor
+          sobre la calidad del Sistema de Gestión de Inventario.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <article class="card">
+          <h3 class="card-title">Conclusiones técnicas de verificación</h3>
+          <div class="card-body">
+            <p>
+              A partir de los resultados obtenidos, se concluye que el <strong>Sistema de Gestión de Inventario</strong>
+              presenta un <strong>comportamiento estable, fiable y alineado</strong> con los requisitos funcionales
+              y no funcionales definidos:
+            </p>
+            <ul class="list">
+              <li>
+                La evaluación ISO 25010 arroja una calidad global del <strong>87.5%</strong>, con un nivel ALTO
+                en 7 de las 8 características. La única desviación corresponde a la portabilidad, que,
+                si bien no compromete el funcionamiento actual, debe ser abordada en la próxima iteración.
+              </li>
+              <li>
+                La combinación de la matriz de trazabilidad (CMMI) y el plan de pruebas (IEEE 829) garantiza
+                que <strong>todos los requisitos funcionales cuentan con diseño, implementación y verificación explícita</strong>.
+              </li>
+              <li>
+                La densidad de defectos de <strong>1.54 defectos/KLOC</strong> y la resolución del 100% de incidencias
+                registradas evidencian un proceso de corrección efectivo y un estado de producto apto para despliegue
+                en ambientes controlados.
+              </li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="card card-soft">
+          <h3 class="card-title">Recomendaciones y trabajo futuro</h3>
+          <div class="card-body">
+            <p>
+              En coherencia con los marcos de trabajo aplicados, se plantean las siguientes recomendaciones
+              para la mejora continua del sistema:
+            </p>
+            <ul class="list">
+              <li>
+                <strong>Portabilidad (ISO 25010):</strong> implementar <strong>Docker</strong> y scripts de despliegue
+                automatizados para mejorar la instalación y migración entre entornos.
+              </li>
+              <li>
+                <strong>Calidad de pruebas (CMMI · IEEE 829):</strong> mantener la cobertura ≥ 80% y avanzar hacia
+                la automatización de pruebas de regresión e integración continua.
+              </li>
+              <li>
+                <strong>Monitoreo en producción (ITIL):</strong> implementar métricas de rendimiento y registro de
+                incidencias en tiempo real para prolongar el enfoque de calidad más allá del entorno de desarrollo.
+              </li>
+              <li>
+                <strong>Documentación:</strong> seguir actualizando la bitácora y los instrumentos de calidad
+                para que sigan siendo una fuente de verdad del estado del software.
+              </li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-inner">
+      <div>
+        © 2025 SENA – Servicio Nacional de Aprendizaje · Programa Análisis y Desarrollo de Software
+      </div>
+      <div>
+        Aprendiz: Andres Giovanny Vasco · Proyecto: Sistema de Gestión de Inventario
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // scroll suave para los enlaces de navegación internos
+    document.querySelectorAll('a[href^="#"]').forEach(a=>{
+      a.addEventListener('click',e=>{
+        const id = a.getAttribute('href');
+        const el = document.querySelector(id);
+        if(el){
+          e.preventDefault();
+          el.scrollIntoView({behavior:'smooth',block:'start'});
+        }
+      });
+    });
+  </script>
+</body>
+</html>
